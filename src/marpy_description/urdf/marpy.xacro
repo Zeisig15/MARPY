@@ -10,13 +10,15 @@
   <xacro:property name="wheel_separation" value="0.116" />  <!-- 2 * 0.058 -->
 
   <!-- ==================== base_footprint ==================== -->
-  <!-- Ground-plane frame - sits at the contact point of the wheels -->
+  <!-- Ground-plane frame, centred between the wheel contact points. It must sit
+       on the wheel axle (x = 0.05725 in base_link): odometry assumes the robot
+       turns around this frame. -->
   <link name="base_footprint" />
 
   <joint name="base_joint" type="fixed">
     <parent link="base_footprint" />
     <child link="base_link" />
-    <origin xyz="0 0 0.04825" rpy="0 0 0" />
+    <origin xyz="-0.05725 0 0.04825" rpy="0 0 0" />
   </joint>
 
   <!-- ==================== base_link ==================== -->
@@ -126,10 +128,12 @@
       </geometry>
       <material name="dark_grey" />
     </visual>
+    <!-- Sphere, not cylinder: Gazebo rolls a cylinder on its outer edge, which
+         widens the effective track by 21% and breaks the wheel odometry. -->
     <collision>
-      <origin xyz="0 0 0" rpy="${pi/2} 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="${wheel_radius}" length="0.025" />
+        <sphere radius="${wheel_radius}" />
       </geometry>
     </collision>
   </link>
@@ -160,10 +164,12 @@
       </geometry>
       <material name="dark_grey" />
     </visual>
+    <!-- Sphere, not cylinder: Gazebo rolls a cylinder on its outer edge, which
+         widens the effective track by 21% and breaks the wheel odometry. -->
     <collision>
-      <origin xyz="0 0 0" rpy="${pi/2} 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="${wheel_radius}" length="0.025" />
+        <sphere radius="${wheel_radius}" />
       </geometry>
     </collision>
   </link>

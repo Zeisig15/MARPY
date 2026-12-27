@@ -25,6 +25,12 @@ def generate_launch_description():
         description="Gazebo world file name (without .sdf extension)",
     )
 
+    rviz_config_arg = DeclareLaunchArgument(
+        name="rviz_config",
+        default_value=os.path.join(marpy_description_dir, "rviz", "display.rviz"),
+        description="Absolute path to the RViz config file",
+    )
+
     # Launch Gazebo with the robot (includes robot_state_publisher + bridge)
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -49,13 +55,14 @@ def generate_launch_description():
         name="rviz2",
         output="screen",
         arguments=[
-            "-d", os.path.join(marpy_description_dir, "rviz", "display.rviz"),
+            "-d", LaunchConfiguration("rviz_config"),
         ],
         parameters=[{"use_sim_time": True}],
     )
 
     return LaunchDescription([
         world_name_arg,
+        rviz_config_arg,
         gazebo,
         odometry_node,
         rviz,
