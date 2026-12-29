@@ -1,13 +1,31 @@
 """Drive MARPY with a PS4 controller (USB, attached to WSL via usbipd).
 
 Hold L1 (dead man's switch) and use the left stick.
+
+Slower, e.g. for recording a map:
+  ros2 launch marpy_bringup joy_teleop.launch.py speed:=0.2 turn:=0.8
 """
 
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
+    speed_arg = DeclareLaunchArgument(
+        name="speed",
+        default_value="0.5",
+        description="Speed at full stick [m/s]",
+    )
+
+    turn_arg = DeclareLaunchArgument(
+        name="turn",
+        default_value="2.0",
+        description="Turn rate at full stick [rad/s]",
+    )
+
     # Reads the controller (/dev/input/js0) and publishes /joy
     joy_node = Node(
         package="joy",
@@ -27,11 +45,16 @@ def generate_launch_description():
             "enable_button": 4,
             "axis_linear.x": 1,
             "axis_angular.yaw": 0,
-            "scale_angular.yaw": 2.0,
+            "scale_linear.x": ParameterValue(
+                LaunchConfiguration("speed"), value_type=float),
+            "scale_angular.yaw": ParameterValue(
+                LaunchConfiguration("turn"), value_type=float),
         }],
     )
 
     return LaunchDescription([
+        speed_arg,
+        turn_arg,
         joy_node,
         teleop_node,
     ])
