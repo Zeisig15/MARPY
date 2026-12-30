@@ -35,6 +35,8 @@ class ColorDetector(Node):
         cmd = Twist()
         if blob is None or cv2.contourArea(blob) < MIN_AREA:
             text = "Nichts Rotes gefunden"
+            cmd.angular.z = 0.5
+            
         else:
             area = cv2.contourArea(blob)
             x, y, w, h = cv2.boundingRect(blob)
