@@ -44,11 +44,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "world_name": LaunchConfiguration("world_name"),
-            "rviz_config": os.path.join(
-                get_package_share_directory("nav2_bringup"),
-                "rviz",
-                "nav2_default_view.rviz",
-            ),
+            "rviz_config": os.path.join(bringup_dir, "config", "nav2.rviz"),
         }.items(),
     )
 
