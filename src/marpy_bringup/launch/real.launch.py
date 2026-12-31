@@ -65,6 +65,7 @@ def generate_launch_description():
             "stream_url": "http://marpy-cam.local:81/stream",
             "topic": "/camera/image_raw",
             "frame_id": "camera_optical_frame",
+            "rotate_deg": 0,
         }],
     )
 
