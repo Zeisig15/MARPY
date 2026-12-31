@@ -1,6 +1,6 @@
 """Drive MARPY with a PS4 controller (USB, attached to WSL via usbipd).
 
-Hold L1 (dead man's switch) and use the left stick.
+Hold L1 (dead man's switch). Left stick: drive, right stick: turn.
 
 Slower, e.g. for recording a map:
   ros2 launch marpy_bringup joy_teleop.launch.py speed:=0.2 turn:=0.8
@@ -32,7 +32,7 @@ def generate_launch_description():
         executable="joy_node",
         name="joy_node",
         output="screen",
-        parameters=[{"deadzone": 0.1}],
+        parameters=[{"deadzone": 0.2, "coalesce_interval_ms": 50}],
     )
 
     # Turns /joy into /cmd_vel
@@ -44,7 +44,7 @@ def generate_launch_description():
         parameters=[{
             "enable_button": 4,
             "axis_linear.x": 1,
-            "axis_angular.yaw": 0,
+            "axis_angular.yaw": 2,
             "scale_linear.x": ParameterValue(
                 LaunchConfiguration("speed"), value_type=float),
             "scale_angular.yaw": ParameterValue(
