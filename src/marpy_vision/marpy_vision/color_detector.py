@@ -1,5 +1,6 @@
 import rclpy
 import cv2
+import time
 from cv_bridge import CvBridge
 from rclpy.node import Node
 from sensor_msgs.msg import Image
@@ -9,6 +10,7 @@ MIN_AREA = 200
 STOP_AREA = 40000
 SPEED = 0.15
 TURN = 1.0
+IMAGE_TIMEOUT = 0.5
 
 class ColorDetector(Node):
     def __init__(self):
@@ -18,8 +20,11 @@ class ColorDetector(Node):
         self.debug_pub = self.create_publisher(Image, "/camera/debug",10)
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self.get_logger().info("Warte auf Kamerabild ...")
+        self.last_image = None
+        self.create_timer(0.1, self.check_image)
 
     def on_image(self, msg):
+        self.last_image = time.monotonic()
         frame = self.bridge.imgmsg_to_cv2(msg, "bgr8")
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
 
@@ -57,6 +62,14 @@ class ColorDetector(Node):
         self.get_logger().info(text, throttle_duration_sec=1.0)
         self.debug_pub.publish(self.bridge.cv2_to_imgmsg(frame, "bgr8"))
 
+    def check_image(self):
+        if self.last_image is None:
+            return
+        if time.monotonic() - self.last_image > IMAGE_TIMEOUT:
+            self.cmd_pub.publish(Twist())
+            self.get_logger().warn(
+                "Kein Bild, Not-Stopp", throttle_duration_sec=1.0
+            )
 
 def main():
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
