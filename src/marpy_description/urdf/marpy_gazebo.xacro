@@ -149,7 +149,7 @@
             name="gz::sim::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
-      <wheel_separation>0.116</wheel_separation>
+      <wheel_separation>0.110</wheel_separation>
       <wheel_radius>0.033</wheel_radius>
       <max_linear_acceleration>1.0</max_linear_acceleration>
       <max_linear_deceleration>1.5</max_linear_deceleration>

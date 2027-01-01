@@ -37,7 +37,7 @@ def yaw_to_quaternion(yaw: float) -> Quaternion:
 class OdometryNode(Node):
     # Robot geometry (must match URDF and firmware)
     WHEEL_RADIUS = 0.033      # metres
-    WHEEL_SEPARATION = 0.116  # metres (2 * 0.058)
+    WHEEL_SEPARATION = 0.110  # metres, measured tyre centre to centre
 
     def __init__(self):
         super().__init__("odometry_node")
@@ -131,14 +131,19 @@ class OdometryNode(Node):
 
         self.odom_pub.publish(odom)
 
-        # Append to path and publish
-        pose_stamped = PoseStamped()
-        pose_stamped.header.stamp = now.to_msg()
-        pose_stamped.header.frame_id = "odom"
-        pose_stamped.pose = odom.pose.pose
-        self.path.poses.append(pose_stamped)
-        self.path.header.stamp = now.to_msg()
-        self.path_pub.publish(self.path)
+
+        # Append to path only after 5 cm of travel, so it stays small
+        last = self.path.poses[-1].pose.position if self.path.poses else None
+        if last is None or math.hypot(self.x - last.x, self.y - last.y) > 0.05:
+            pose_stamped = PoseStamped()
+            pose_stamped.header.stamp = now.to_msg()
+            pose_stamped.header.frame_id = "odom"
+            pose_stamped.pose = odom.pose.pose
+            self.path.poses.append(pose_stamped)
+            self.path.header.stamp = now.to_msg()
+            self.path_pub.publish(self.path)
+
+
 
         # Broadcast odom -> base_footprint transform
         t = TransformStamped()
