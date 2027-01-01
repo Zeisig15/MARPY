@@ -35,6 +35,12 @@ def generate_launch_description():
         description="Absolute path to robot xacro file",
     )
 
+    rviz_arg = DeclareLaunchArgument(
+        name="rviz_config",
+        default_value=os.path.join(pkg_dir, "rviz", "display.rviz"),
+        description="Absolute path to the RViz config",
+    )
+
     robot_description = ParameterValue(
         Command(["xacro ", LaunchConfiguration("model")]),
         value_type=str,
@@ -75,11 +81,12 @@ def generate_launch_description():
         executable="rviz2",
         name="rviz2",
         output="screen",
-        arguments=["-d", os.path.join(pkg_dir, "rviz", "display.rviz")],
+        arguments=["-d", LaunchConfiguration("rviz_config")],
     )
 
     return LaunchDescription([
         model_arg,
+        rviz_arg,
         robot_state_publisher,
         odometry_node,
         cam_bridge,
