@@ -66,6 +66,7 @@ def generate_launch_description():
             "topic": "/camera/image_raw",
             "frame_id": "camera_optical_frame",
             "rotate_deg": 0,
+            "mirror": True,
         }],
     )
 

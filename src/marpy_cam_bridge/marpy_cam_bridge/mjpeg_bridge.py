@@ -91,6 +91,8 @@ class MjpegBridge(Node):
         # 0=none, 90=CCW, 180=180, 270=CW. The cam is mounted rotated on the
         # robot, so we straighten it here before publishing.
         self.declare_parameter("rotate_deg", 90)
+        # Swap left and right (after rotating) if the cam delivers a mirrored image.
+        self.declare_parameter("mirror", False)
 
         self._stream_url = self.get_parameter("stream_url").value
         self._frame_id = self.get_parameter("frame_id").value
@@ -98,6 +100,7 @@ class MjpegBridge(Node):
         self._connect_timeout = float(self.get_parameter("connect_timeout_s").value)
         self._read_timeout = float(self.get_parameter("read_timeout_s").value)
         self._rotate_deg = int(self.get_parameter("rotate_deg").value)
+        self._mirror = bool(self.get_parameter("mirror").value)
 
         topic = self.get_parameter("topic").value
         self._pub = self.create_publisher(Image, topic, 10)
@@ -247,6 +250,8 @@ class MjpegBridge(Node):
         rot = self._ROT_CODES.get(self._rotate_deg)
         if rot is not None:
             frame = cv2.rotate(frame, rot)
+        if self._mirror:
+            frame = cv2.flip(frame, 1)
         msg = self._bridge.cv2_to_imgmsg(frame, encoding="bgr8")
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = self._frame_id
