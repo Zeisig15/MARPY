@@ -24,7 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'color_detector = marpy_vision.color_detector:main'
+            'color_detector = marpy_vision.color_detector:main',
+            'follow_node = marpy_vision.follow_node:main',
         ],
     },
 )

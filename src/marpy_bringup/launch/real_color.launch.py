@@ -1,14 +1,14 @@
 """Real MARPY drives to a red object.
 
-Starts everything: micro-ROS agent, robot, camera, RViz, PS4 controller and
-the color detector.
+Starts everything: micro-ROS agent, robot, camera, RViz, PS4 controller, color
+detector and follow node.
 
   ros2 launch marpy_bringup real_color.launch.py
 
 Then switch MARPY off and on, so it connects to the agent. Hold R1 to let
 it drive to the red object, L1 to drive by hand.
 
-Dry run, the color detector does not move the robot:
+Dry run, the follow node does not move the robot:
   ros2 launch marpy_bringup real_color.launch.py test:=true
 
 Other object: measure its area at the stop distance and pass stop_area.
@@ -60,6 +60,13 @@ def generate_launch_description():
         executable="color_detector",
         name="color_detector",
         output="screen",
+    )
+
+    follow_node = Node(
+        package="marpy_vision",
+        executable="follow_node",
+        name="follow_node",
+        output="screen",
         parameters=[{
             "speed": number("speed", float),
             "stop_area": number("stop_area", int),
@@ -74,7 +81,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         argument("speed", "0.5", "Forward command (0.5 is about 10 cm/s)"),
-        argument("stop_area", "16000", "Stop at this red area [pixels]"),
+        argument("stop_area", "16000", "Stop at this box area [pixels]"),
         argument("turn", "0.6", "How strongly it steers to the object"),
         argument("drive_window", "0.5",
                  "Drive forward while the object is this close to the centre"),
@@ -85,4 +92,5 @@ def generate_launch_description():
             "rviz_config": os.path.join(pkg_dir, "config", "color.rviz")}),
         include("joy_teleop.launch.py", {"speed": "0.5", "turn": "1.0"}),
         color_detector,
+        follow_node,
     ])
