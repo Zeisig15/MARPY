@@ -44,6 +44,6 @@ WORKDIR /home/${USERNAME}/ws
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-USER ${UID}:${GID}
+USER ${USERNAME}
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["bash"]
